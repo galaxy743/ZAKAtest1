@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZAKA KEY</title>
+<style>
+  :root { --purple: #8b2cff; --purple-bright: #a24dff; --text: #fff; --muted: #9aa0b5; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #000; color: var(--text);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 28px 16px 110px;
+  }
+  .logo { position: relative; width: min(460px, 90vw); height: 170px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .crown { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 110px; height: 78px; filter: drop-shadow(0 0 8px var(--purple)); }
+  .logo-text { position: relative; z-index: 2; font-size: clamp(36px, 7vw, 56px); font-weight: 900; font-style: italic; letter-spacing: 1px; margin-top: 56px; display: flex; gap: 14px; }
+  .logo-text .key { color: var(--purple-bright); text-shadow: 0 0 10px var(--purple); }
+  .orbit { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); width: min(500px, 100vw); height: 100px; border: 3px solid var(--purple); border-radius: 50%; border-left-color: transparent; border-right-color: transparent; filter: drop-shadow(0 0 6px var(--purple)); }
+
+  .card { width: min(640px, 92vw); border: 1.5px solid var(--purple); border-radius: 14px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; background: rgba(10,6,18,0.7); margin-bottom: 26px; }
+  .card-left { display: flex; align-items: center; gap: 16px; }
+  .card-icon { width: 60px; height: 56px; border: 1.5px solid var(--purple); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .card-icon svg { width: 26px; height: 26px; fill: var(--purple-bright); }
+  .card-title { font-size: 18px; font-weight: 700; }
+  .card-sub { font-size: 13px; font-style: italic; color: var(--muted); margin-top: 3px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 10px; background: linear-gradient(180deg, #8f3bff, #7420ea); color: #fff; font-weight: 700; cursor: pointer; text-decoration: none; font-family: inherit; transition: transform .15s, filter .2s; box-shadow: 0 0 10px rgba(139,44,255,0.5); }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .btn svg { width: 16px; height: 16px; fill: #fff; }
+  .btn-get { font-size: 15px; padding: 10px 18px; white-space: nowrap; }
+  .btn-buy { font-size: 16px; padding: 12px 0; width: min(260px, 90vw); border-radius: 12px; margin-top: 22px; }
+
+  .price { width: min(640px, 92vw); border: 1.5px solid var(--purple); border-radius: 14px; overflow: hidden; background: rgba(10,6,18,0.7); }
+  .price-head { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; font-size: 17px; font-weight: 700; color: var(--purple-bright); border-bottom: 1px solid rgba(139,44,255,0.4); }
+  .price-head svg { width: 18px; height: 18px; fill: var(--purple-bright); }
+  .price-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid rgba(139,44,255,0.2); font-size: 15px; text-align: center; }
+  .price-row:last-child { border-bottom: none; }
+  .price-row div { padding: 10px 8px; }
+  .price-row div:first-child { border-right: 1px solid rgba(139,44,255,0.25); }
+
+  .player { position: fixed; left: 16px; bottom: 16px; width: 260px; max-width: calc(100vw - 32px); height: 44px; border: 1.5px solid var(--purple); border-radius: 22px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: rgba(0,0,0,0.85); font-size: 12px; color: var(--muted); }
+  .player svg { width: 16px; height: 16px; fill: var(--purple-bright); flex-shrink: 0; cursor: pointer; }
+  .player .track { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Popup luồng lấy key */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .modal.open { display: flex; }
+  .modal-box { width: min(420px, 92vw); border: 1.5px solid var(--purple); border-radius: 14px; background: #07040c; padding: 20px; box-shadow: 0 0 18px rgba(139,44,255,0.45); }
+  .modal-box h3 { font-size: 16px; color: var(--purple-bright); margin-bottom: 14px; text-align: center; }
+  .step { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid rgba(139,44,255,0.3); border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--purple); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .step-name { flex: 1; }
+  .step-host { color: var(--muted); font-size: 11px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 14px; justify-content: center; }
+  .btn-ghost { background: transparent; border: 1px solid var(--purple); box-shadow: none; font-size: 13px; padding: 9px 16px; }
+</style>
+</head>
+<body>
+  <div class="logo">
+    <svg class="crown" viewBox="0 0 170 120" fill="none" stroke="#8b2cff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="85" cy="8" r="6" fill="#8b2cff" stroke="none"/>
+      <path d="M10 45 L40 90 L85 30 L130 90 L160 45 L150 105 H20 Z"/>
+      <path d="M40 115 H130"/>
+    </svg>
+    <div class="orbit"></div>
+    <div class="logo-text"><span>ZAKA</span><span class="key">KEY</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-left">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z"/></svg>
+      </div>
+      <div>
+        <div class="card-title">GalaxyHub</div>
+        <div class="card-sub">Get Key Nhanh - Uy Tín</div>
+      </div>
+    </div>
+    <button class="btn btn-get" id="openFlow">
+      <svg viewBox="0 0 24 24"><path d="M7 14a4 4 0 1 1 3.87-5H22v3h-2v2h-2v2h-3v-2h-3.13A4 4 0 0 1 7 14zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+      Lấy Key &#8250;
+    </button>
+  </div>
+
+  <div class="price">
+    <div class="price-head">
+      <svg viewBox="0 0 24 24"><path d="M3 3h9l9 9-9 9-9-9V3zm4 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+      Bảng Giá Key
+    </div>
+    <div class="price-row"><div>1 ngày</div><div>10.000đ</div></div>
+    <div class="price-row"><div>7 ngày</div><div>40.000đ</div></div>
+    <div class="price-row"><div>30 ngày</div><div>100.000đ</div></div>
+  </div>
+
+  <a class="btn btn-buy" href="https://t.me/hiangzu" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24"><path d="M2 11.5 21 3l-3.5 18-6-5.5-3 3v-5L17 7 7 13.5 2 11.5z"/></svg>
+    Mua Key &#8250;
+  </a>
+
+  <div class="modal" id="flow">
+    <div class="modal-box">
+      <h3>Luồng lấy key</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-name">Vượt link gtraffic<div class="step-host">gtraffic.io</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-name">Vượt link gtraffic<div class="step-host">gtraffic.io</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-name">Vượt link4m<div class="step-host">link4m.co</div></div></div>
+      <div class="step"><div class="step-num">&#10003;</div><div class="step-name">Nhận key</div></div>
+      <div class="modal-actions">
+        <a class="btn btn-get" id="startBtn" href="#">Bắt đầu</a>
+        <button class="btn btn-ghost" id="closeFlow">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="player">
+    <svg viewBox="0 0 24 24"><path d="M9 18a3 3 0 1 1-2-2.8V4l12-2v12.2a3 3 0 1 1-2-2.8V6.2L9 7.6V18z"/></svg>
+    <span class="track">Nhạc đang phát...</span>
+    <svg id="ppBtn" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+  </div>
+
+  <script>
+    // Chuỗi vượt link: gtraffic (1) -> gtraffic (2) -> link4m -> đích cuối
+    // Thay FINAL_DEST bằng link trang nhận key (nên tạo theo token từ server)
+    const FINAL_DEST = 'yourdestinationlink.com';
+    const LINK4M = 'https://link4m.co/st?api=6a6060efd9be580bf777cce8&url=' + encodeURIComponent(FINAL_DEST);
+    const GT2 = 'https://gtraffic.io/st?apikey=61fc310c63cf43f5a552d9c57e6052b6&url=' + encodeURIComponent(LINK4M);
+    const GT1 = 'https://gtraffic.io/st?apikey=61fc310c63cf43f5a552d9c57e6052b6&url=' + encodeURIComponent(GT2);
+    document.getElementById('startBtn').href = GT1;
+
+    const flow = document.getElementById('flow');
+    document.getElementById('openFlow').onclick = () => flow.classList.add('open');
+    document.getElementById('closeFlow').onclick = () => flow.classList.remove('open');
+    flow.onclick = (e) => { if (e.target === flow) flow.classList.remove('open'); };
+
+    const pp = document.getElementById('ppBtn');
+    let playing = true;
+    pp.onclick = () => {
+      playing = !playing;
+      pp.innerHTML = playing ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 5v14l12-7z"/>';
+    };
+  </script>
+</body>
+</html>
